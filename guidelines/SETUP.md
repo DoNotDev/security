@@ -191,35 +191,6 @@ Audit events write to `process.stdout` as NDJSON - pipe to your SIEM:
 
 ---
 
-## SOC2 Readiness Check
-
-Run before any audit:
-
-```bash
-dn soc2                    # Scan current app
-dn soc2 --app my-app       # Scan specific app
-dn soc2 --json             # Machine-readable JSON output (CI/CD)
-dn soc2 --verbose          # Show details for passing checks too
-```
-
-**Exit codes:** `0` = all checks pass, `1` = one or more checks failed (CI-friendly).
-
-**Checks run:**
-
-| Check | Criteria | What It Looks For |
-|-------|----------|--------------------|
-| SecurityContext wired | CC6.1 | `DndevSecurity` in source |
-| PII encryption secret | C1 | `PII_SECRET` in env when `piiFields` defined |
-| Firestore default-deny | CC6.3 | `allow read, write: if false` in `firestore.rules` |
-| Supabase RLS | CC6.3 | `ENABLE ROW LEVEL SECURITY` in SQL migrations |
-| Audit logging | CC7.1 | `.audit()` / `AuditLogger` usage |
-| Rate limiting | CC6.6 | `rateLimit` / `DndevRateLimiter` usage |
-| Retention policies | P6 | `retention.days` in entity config |
-| Health monitoring | A1 | `HealthMonitor` or `/api/health` endpoint |
-| MFA enforcement | CC6.1 | `requireMfa` in sensitive entities |
-
----
-
 ## Coverage After Full Setup
 
 | SOC2 Criteria | Control | Status |

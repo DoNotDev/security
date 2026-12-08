@@ -36,7 +36,7 @@ function handleWebhook(req: Request) {
 
 **Rule:** Client-side validation is UX only, never security. Always re-validate on server. Sanitize before render.
 
-**Framework:** Entity field config drives both client-side form validation (UX) and server-side enforcement. Single source of truth.
+**Framework:** Entity field config drives both client-side form validation (UX) and server-side enforcement. Single source of truth. Untrusted HTML renders through `renderSafeHtml` (`@donotdev/components`): sanitized on its tree, rendered as React elements, same result on the server and in the browser.
 
 **Anti-pattern:** Client-only validation for security constraints. Rendering user HTML without sanitization. `dangerouslySetInnerHTML` with user content.
 

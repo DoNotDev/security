@@ -75,7 +75,7 @@ Web application security risks mapped to DoNotDev framework mitigations. Each ca
 **Framework:**
 - `@donotdev/security` has zero production dependencies - no transitive vulnerability surface.
 - Framework packages pin peer dependency ranges and test against latest.
-- `dn bundle` validates dependency tree before publishing.
+- Framework releases validate their dependency tree before publishing.
 
 **Anti-pattern:** Ignoring `npm audit` warnings. Pinning to old major versions without security review. Using deprecated Node.js APIs.
 
