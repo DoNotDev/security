@@ -1,6 +1,6 @@
 {
   "name": "@donotdev/security",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,7 @@
   },
   "dependencies": {},
   "peerDependencies": {
-    "@donotdev/core": "^0.4.0"
+    "@donotdev/core": "^0.4.1"
   },
   "devDependencies": {
     "@donotdev/core": "workspace:*",
