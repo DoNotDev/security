@@ -1,5 +1,3 @@
-// packages/security/src/server/AnomalyDetector.ts
-
 /**
  * @fileoverview AnomalyDetector
  * @description Threshold-based behavioral anomaly detection with configurable alerting.
@@ -136,14 +134,12 @@ export class AnomalyDetector {
     const now = Date.now();
     const isNewKey = !this.counters.has(key);
 
-    // Lazy eviction before adding new key
     if (isNewKey && this.counters.size >= EVICTION_THRESHOLD) {
       this._evictExpired(now);
     }
 
     const entry = this.counters.get(key) ?? { count: 0, windowStart: now };
 
-    // Reset if window has expired
     if (now - entry.windowStart > this.thresholds.windowMs) {
       entry.count = 0;
       entry.windowStart = now;
@@ -153,7 +149,6 @@ export class AnomalyDetector {
     this.counters.set(key, entry);
 
     const threshold = this.getThreshold(type);
-    // Fire once when crossing threshold — not on every subsequent record
     if (entry.count >= threshold && entry.count - 1 < threshold) {
       this.onAnomaly(type, entry.count, userId);
     }

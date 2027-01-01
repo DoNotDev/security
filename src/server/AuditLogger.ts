@@ -1,5 +1,3 @@
-// packages/security/src/server/AuditLogger.ts
-
 /**
  * @fileoverview AuditLogger
  * @description Structured JSON audit logger. Zero deps — writes to stdout (pipe to SIEM).
@@ -54,7 +52,6 @@ export class AuditLogger {
         try {
           line = JSON.stringify(entry);
         } catch (serializeErr) {
-          // Circular reference or BigInt — emit a degraded entry preserving key fields
           line = JSON.stringify({
             level: entry['level'],
             service: entry['service'],

@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { AnomalyDetector } from '../server/AnomalyDetector';
-import type { AnomalyHandler, AnomalyType } from '../server/AnomalyDetector';
 
 describe('AnomalyDetector', () => {
   beforeEach(() => {
@@ -58,15 +57,12 @@ describe('AnomalyDetector', () => {
         handler
       );
 
-      // First window - breach
       detector.record('auth.failures', 'user1');
       detector.record('auth.failures', 'user1');
       expect(handler).toHaveBeenCalledTimes(1);
 
-      // Advance past window
       vi.advanceTimersByTime(1001);
 
-      // Second window - breach again
       detector.record('auth.failures', 'user1');
       detector.record('auth.failures', 'user1');
       expect(handler).toHaveBeenCalledTimes(2);
@@ -94,18 +90,15 @@ describe('AnomalyDetector', () => {
         handler
       );
 
-      // 2 auth failures triggers anomaly
       detector.record('auth.failures', 'user1');
       detector.record('auth.failures', 'user1');
       expect(handler).toHaveBeenCalledTimes(1);
       expect(handler).toHaveBeenCalledWith('auth.failures', 2, 'user1');
 
-      // 2 bulk deletes does NOT trigger (threshold is 3)
       detector.record('bulk.deletes', 'user1');
       detector.record('bulk.deletes', 'user1');
       expect(handler).toHaveBeenCalledTimes(1);
 
-      // 3rd bulk delete triggers
       detector.record('bulk.deletes', 'user1');
       expect(handler).toHaveBeenCalledTimes(2);
       expect(handler).toHaveBeenCalledWith('bulk.deletes', 3, 'user1');
@@ -128,19 +121,14 @@ describe('AnomalyDetector', () => {
     it('evicts expired entries when counter map exceeds 10k keys', () => {
       const detector = new AnomalyDetector({ windowMs: 1000 });
 
-      // Fill with 10k entries
       for (let i = 0; i < 10_000; i++) {
         detector.record('auth.failures', `user-${i}`);
       }
 
-      // Advance past window so all entries are expired
       vi.advanceTimersByTime(1001);
 
-      // Next record from a new key triggers eviction
       detector.record('auth.failures', 'new-user');
-      // Verify old entries are gone
       expect(detector.getCount('auth.failures', 'user-0')).toBe(0);
-      // New entry is tracked
       expect(detector.getCount('auth.failures', 'new-user')).toBe(1);
     });
   });
@@ -168,7 +156,6 @@ describe('AnomalyDetector', () => {
   describe('default handler', () => {
     it('writes to stderr when no custom handler provided', () => {
       const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-      // Default handler skips in NODE_ENV=test, so temporarily override
       const origEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'production';
 

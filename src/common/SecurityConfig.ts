@@ -1,5 +1,3 @@
-// packages/security/src/common/SecurityConfig.ts
-
 /**
  * @fileoverview Security Config Types
  * @description Re-exports SecurityContext types from @donotdev/core.

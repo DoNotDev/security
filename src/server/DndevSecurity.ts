@@ -1,5 +1,3 @@
-// packages/security/src/server/DndevSecurity.ts
-
 /**
  * @fileoverview DndevSecurity
  * @description Main SOC2 security context. Wires all server-side security controls
@@ -177,15 +175,10 @@ export class DndevSecurity implements SecurityContext {
     };
   }
 
-  // =========================================================================
-  // SecurityContext implementation
-  // =========================================================================
-
   /**
    * Emit a structured audit event. Secrets in metadata are automatically scrubbed.
    */
   audit(event: Omit<AuditEvent, 'timestamp'>): void {
-    // AuditLogger.log() already scrubs secrets — no need to scrub here
     this.auditLogger.log(event);
   }
 
@@ -204,7 +197,10 @@ export class DndevSecurity implements SecurityContext {
         operation === 'write'
           ? this._backendWriteConfig
           : this._backendReadConfig;
-      const result = await this._rateLimitBackend.check(key, config);
+      const result = await this._rateLimitBackend.check(
+        `${operation}:${key}`,
+        config
+      );
       if (!result.allowed) {
         this.anomalyDetector.record('rate_limit.exceeded', key);
         const wait = result.blockRemainingSeconds ?? 'a few';
@@ -215,7 +211,6 @@ export class DndevSecurity implements SecurityContext {
     try {
       await this.rateLimiter.check(key, operation);
     } catch (err) {
-      // Record anomaly on rate limit breach
       this.anomalyDetector.record('rate_limit.exceeded', key);
       throw err;
     }

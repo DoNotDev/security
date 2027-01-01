@@ -76,6 +76,22 @@ reCAPTCHA doesn't work on localhost. Use debug tokens:
 - Default: Logs warnings for missing tokens
 - Set `ENFORCE_APP_CHECK=true` to reject invalid requests
 
+**CRUD route on Vercel** (`createVercelCrudFunctions`): enforced too, but your own `fetch` must send the token:
+
+```typescript
+import { getFirebaseSDK } from '@donotdev/firebase';
+
+const appCheckToken = await getFirebaseSDK().getAppCheckToken(); // null without a site key
+await fetch('/api/crud', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    ...(appCheckToken && { 'X-Firebase-AppCheck': appCheckToken }),
+  },
+  body: JSON.stringify({ _functionName: 'list_cars' }),
+});
+```
+
 ---
 
 ## 6. Verification

@@ -50,11 +50,9 @@ describe('DndevSecurity', () => {
         rateLimit: { writes: { points: 2, durationSeconds: 60 } },
       });
 
-      // First two calls should pass
       await sec.checkRateLimit('user1', 'write');
       await sec.checkRateLimit('user1', 'write');
 
-      // Third should throw
       await expect(sec.checkRateLimit('user1', 'write')).rejects.toThrow(
         'Rate limit exceeded'
       );
@@ -108,7 +106,6 @@ describe('DndevSecurity', () => {
     it('is accessible and provides lockout functionality', () => {
       const sec = new DndevSecurity();
       expect(sec.authHardening).toBeInstanceOf(AuthHardening);
-      // AuthHardening has its own test suite; just verify wiring
       expect(typeof sec.authHardening.recordFailure).toBe('function');
     });
   });
@@ -125,7 +122,7 @@ describe('DndevSecurity', () => {
 
       expect(mockBackend.check).toHaveBeenCalledTimes(1);
       expect(mockBackend.check).toHaveBeenCalledWith(
-        'user1',
+        'write:user1',
         expect.objectContaining({
           maxAttempts: 100,
           windowMs: 60_000,

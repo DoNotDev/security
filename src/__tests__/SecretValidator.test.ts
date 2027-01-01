@@ -49,7 +49,6 @@ describe('scrubSecrets', () => {
 
   describe('string pattern scrubbing', () => {
     it('scrubs AWS access key IDs (AKIA...)', () => {
-      // Build key at runtime so public-repo sync secret scan never sees a contiguous AKIA… literal in source.
       const fakeKey = 'AKIA' + 'IOSFODNN7EXAMPLE';
       const input = `my key is ${fakeKey}`;
       expect(scrubSecrets(input)).toBe('my key is [REDACTED]');

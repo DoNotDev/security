@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 
 import { PiiEncryptor } from '../server/PiiEncryptor';
 
-// Valid secret (32+ chars, sufficient entropy) and salt (8+ chars)
 const TEST_SECRET = 'abcdefghijklmnopqrstuvwxyz123456';
 const TEST_SALT = 'test-salt-value';
 
@@ -32,7 +31,6 @@ describe('PiiEncryptor', () => {
     });
 
     it('throws if secret has exactly 3 distinct chars', () => {
-      // 32 chars using only a, b, c
       const threeChars = 'abcabcabcabcabcabcabcabcabcabcab';
       expect(() => new PiiEncryptor(threeChars, TEST_SALT)).toThrow(
         'insufficient entropy'
@@ -99,7 +97,6 @@ describe('PiiEncryptor', () => {
     it('encrypted value has 4 colon-separated parts (prefix:iv:tag:ciphertext)', () => {
       const enc = createEncryptor();
       const encrypted = enc.encrypt('test');
-      // dnpii1:iv:tag:ciphertext -> split by : gives 4 parts
       const parts = encrypted.split(':');
       expect(parts.length).toBe(4);
       expect(parts[0]).toBe('dnpii1');
@@ -148,7 +145,6 @@ describe('PiiEncryptor', () => {
 
     it('throws on invalid IV length', () => {
       const enc = createEncryptor();
-      // IV should be 24 hex chars (12 bytes), use 6 hex chars (3 bytes) instead
       expect(() =>
         enc.decrypt('dnpii1:aabbcc:' + 'aa'.repeat(16) + ':' + 'bb'.repeat(4))
       ).toThrow('invalid IV length');
@@ -156,7 +152,6 @@ describe('PiiEncryptor', () => {
 
     it('throws on invalid auth tag length', () => {
       const enc = createEncryptor();
-      // Valid IV (24 hex), invalid tag (4 hex chars instead of 32)
       expect(() =>
         enc.decrypt('dnpii1:' + 'aa'.repeat(12) + ':aabb:' + 'cc'.repeat(4))
       ).toThrow('invalid auth tag length');
@@ -226,14 +221,10 @@ describe('PiiEncryptor', () => {
       const enc = createEncryptor();
       const encrypted = enc.encrypt('test');
       enc.dispose();
-      // After dispose, the key is zeroed. Decryption should either throw
-      // (auth tag mismatch) or produce garbled output - never the original plaintext.
       let decrypted: string | undefined;
       try {
         decrypted = enc.decrypt(encrypted);
-      } catch {
-        // Expected: GCM auth tag verification fails with zeroed key
-      }
+      } catch {}
       if (decrypted !== undefined) {
         expect(decrypted).not.toBe('test');
       }

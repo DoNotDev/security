@@ -42,7 +42,6 @@ describe('PrivacyManager', () => {
       expect(result.errors).toEqual([
         { collection: 'orders', message: 'FK constraint' },
       ]);
-      // deleteUserData was called for all 3 collections (not aborted after error)
       expect(deleteUserData).toHaveBeenCalledTimes(3);
     });
 
@@ -88,9 +87,7 @@ describe('PrivacyManager', () => {
     it('returns true for data older than retention policy', () => {
       const pm = new PrivacyManager([{ collection: 'audit_logs', days: 365 }]);
 
-      // Set "now" to a known time
       vi.setSystemTime(new Date('2025-06-01T00:00:00Z'));
-      // Date from 400 days ago
       const oldDate = new Date('2024-04-27T00:00:00Z').toISOString();
 
       expect(pm.shouldPurge('audit_logs', oldDate)).toBe(true);

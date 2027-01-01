@@ -1,5 +1,3 @@
-// packages/security/src/client/HealthMonitor.ts
-
 /**
  * @fileoverview HealthMonitor
  * @description Circuit breaker pattern + health check probes for availability.
@@ -151,10 +149,6 @@ export class HealthMonitor {
         );
       }
 
-      // Half-open: allow only one probe at a time to prevent mass-failure storms
-      // that would immediately re-open the circuit.
-      // Atomic flag pattern: set _probing = true in the same synchronous block as the
-      // check to prevent TOCTOU — no await between read and write of the guard flag.
       const isHalfOpen = this.breaker.currentState === 'half-open';
       if (isHalfOpen) {
         if (this._probing) {
@@ -163,7 +157,6 @@ export class HealthMonitor {
             '[dndev/security] Circuit breaker half-open — probe in progress, retry shortly'
           );
         }
-        // Set flag immediately (same microtask) before any async work
         this._probing = true;
       }
 
@@ -177,7 +170,6 @@ export class HealthMonitor {
         this._status = this.breaker.isOpen() ? 'unhealthy' : 'degraded';
         throw err;
       } finally {
-        // Only release the probe flag if we were the one who set it
         if (isHalfOpen) {
           this._probing = false;
         }
@@ -197,7 +189,7 @@ export class HealthMonitor {
   async checkLiveness(): Promise<boolean> {
     if (!this.config.livenessUrl) return true;
     try {
-      // AbortSignal.timeout() requires Safari 16+. Use AbortController + setTimeout
+      // WORKAROUND: AbortSignal.timeout() requires Safari 16+. Use AbortController + setTimeout
       // for universal browser support (Safari 11+).
       const controller = new AbortController();
       const timeoutMs = this.config.probeTimeoutMs ?? 3_000;

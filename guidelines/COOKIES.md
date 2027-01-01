@@ -144,7 +144,7 @@ export const appConfig: AppConfig = {
 };
 ```
 
-**Result:** Cookie banner shows all categories, users must consent to analytics.
+**Result:** The cookie banner asks for the declared optional categories (here functional and analytics) and grants only those: « Accept all » never grants a category missing from `requiredCookies`. Declare every category your app uses.
 
 ---
 

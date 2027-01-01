@@ -29,7 +29,6 @@ describe('HealthMonitor', () => {
       }
 
       expect(monitor.status).toBe('unhealthy');
-      // Further calls are rejected immediately
       await expect(protected_()).rejects.toThrow('Circuit breaker open');
     });
 
@@ -41,15 +40,12 @@ describe('HealthMonitor', () => {
       const failingFn = () => Promise.reject(new Error('down'));
       const protected_ = monitor.protect(failingFn);
 
-      // Trip the breaker
       await protected_().catch(() => {});
       await protected_().catch(() => {});
       expect(monitor.status).toBe('unhealthy');
 
-      // Advance past cooldown
       vi.advanceTimersByTime(5001);
 
-      // Next call should attempt (half-open) rather than reject immediately
       const succeedingFn = () => Promise.resolve('ok');
       const protectedOk = monitor.protect(succeedingFn);
       const result = await protectedOk();
@@ -63,15 +59,12 @@ describe('HealthMonitor', () => {
         resetTimeoutMs: 1000,
       });
 
-      // Trip breaker
       const fail = monitor.protect(() => Promise.reject(new Error('fail')));
       await fail().catch(() => {});
       expect(monitor.status).toBe('unhealthy');
 
-      // Wait for cooldown
       vi.advanceTimersByTime(1001);
 
-      // Succeed in half-open
       const succeed = monitor.protect(() => Promise.resolve(42));
       const result = await succeed();
       expect(result).toBe(42);
@@ -84,22 +77,18 @@ describe('HealthMonitor', () => {
         resetTimeoutMs: 1000,
       });
 
-      // Trip breaker
       const fail = monitor.protect(() => Promise.reject(new Error('fail')));
       await fail().catch(() => {});
       expect(monitor.status).toBe('unhealthy');
 
-      // Wait for cooldown
       vi.advanceTimersByTime(1001);
 
-      // Fail again in half-open
       const failAgain = monitor.protect(() =>
         Promise.reject(new Error('still down'))
       );
       await failAgain().catch(() => {});
       expect(monitor.status).toBe('unhealthy');
 
-      // Circuit is open again - calls rejected
       await expect(failAgain()).rejects.toThrow('Circuit breaker open');
     });
   });
@@ -111,28 +100,22 @@ describe('HealthMonitor', () => {
         resetTimeoutMs: 1000,
       });
 
-      // Trip the breaker
       const fail = monitor.protect(() => Promise.reject(new Error('fail')));
       await fail().catch(() => {});
 
-      // Advance to half-open
       vi.advanceTimersByTime(1001);
 
-      // Create a slow probe that doesn't resolve immediately
       let resolveProbe!: (val: string) => void;
       const slowProbe = new Promise<string>((resolve) => {
         resolveProbe = resolve;
       });
       const protectedSlow = monitor.protect(() => slowProbe);
 
-      // Start the first probe (does not await - stays pending)
       const firstCall = protectedSlow();
 
-      // Second concurrent call should be rejected
       const protectedSecond = monitor.protect(() => Promise.resolve('second'));
       await expect(protectedSecond()).rejects.toThrow('probe in progress');
 
-      // Resolve the first probe
       resolveProbe('done');
       await expect(firstCall).resolves.toBe('done');
       expect(monitor.status).toBe('healthy');

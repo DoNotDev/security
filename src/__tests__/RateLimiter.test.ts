@@ -56,18 +56,14 @@ describe('MemoryRateLimitStorageBackend', () => {
     const backend = new MemoryRateLimitStorageBackend();
     const windowMs = 1_000;
 
-    // Fill up to threshold with expired entries
     for (let i = 0; i < 10_000; i++) {
       await backend.increment(`key-${i}`, windowMs);
     }
 
-    // Advance past window so all entries are expired
     vi.advanceTimersByTime(windowMs + 1);
 
-    // Next increment on a NEW key triggers eviction
     await backend.increment('new-key', windowMs);
 
-    // Verify the new key works correctly
     expect(await backend.increment('new-key', windowMs)).toBe(2);
   });
 });
@@ -84,12 +80,10 @@ describe('DndevRateLimiter', () => {
   it('uses default limits (100 writes, 500 reads, 60s window)', async () => {
     const limiter = new DndevRateLimiter();
 
-    // 100 writes should pass
     for (let i = 0; i < 100; i++) {
       await limiter.check('user1', 'write');
     }
 
-    // 101st write should throw
     await expect(limiter.check('user1', 'write')).rejects.toThrow(
       'Rate limit exceeded'
     );
@@ -141,11 +135,9 @@ describe('DndevRateLimiter', () => {
 
     await limiter.check('u', 'write');
     await limiter.check('u', 'write');
-    // Now at limit
 
     vi.advanceTimersByTime(10_001);
 
-    // Window reset - should pass again
     await expect(limiter.check('u', 'write')).resolves.toBeUndefined();
   });
 
@@ -155,11 +147,9 @@ describe('DndevRateLimiter', () => {
     await limiter.check('user-a', 'write');
     await limiter.check('user-b', 'write');
 
-    // user-a exhausted
     await expect(limiter.check('user-a', 'write')).rejects.toThrow(
       'Rate limit exceeded'
     );
-    // user-b also exhausted
     await expect(limiter.check('user-b', 'write')).rejects.toThrow(
       'Rate limit exceeded'
     );
@@ -174,7 +164,6 @@ describe('DndevRateLimiter', () => {
     await limiter.check('u', 'write');
     await limiter.check('u', 'read');
 
-    // Write exhausted, read exhausted
     await expect(limiter.check('u', 'write')).rejects.toThrow();
     await expect(limiter.check('u', 'read')).rejects.toThrow();
   });

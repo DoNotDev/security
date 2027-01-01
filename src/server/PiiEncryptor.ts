@@ -1,5 +1,3 @@
-// packages/security/src/server/PiiEncryptor.ts
-
 /**
  * @fileoverview PiiEncryptor
  * @description AES-256-GCM field-level encryption for PII at rest.
@@ -19,9 +17,9 @@ import {
 } from 'node:crypto';
 
 const ALGORITHM = 'aes-256-gcm';
-const KEY_LEN = 32; // 256-bit
-const IV_LEN = 12; // 96-bit — NIST SP 800-38D mandated length for AES-GCM
-const GCM_TAG_LEN = 16; // GCM auth tag is always 16 bytes
+const KEY_LEN = 32;
+const IV_LEN = 12;
+const GCM_TAG_LEN = 16;
 
 /**
  * Prefix added to every encrypted value produced by this class.
@@ -75,7 +73,6 @@ export class PiiEncryptor {
         '[dndev/security] PiiEncryptor: secret must be at least 32 characters'
       );
     }
-    // Entropy check: require at least 4 distinct characters to prevent low-entropy secrets
     const uniqueChars = new Set(secret).size;
     if (uniqueChars < 4) {
       throw new Error(
@@ -88,15 +85,13 @@ export class PiiEncryptor {
           'Use a per-deployment secret stored in your secret manager — never a hard-coded value.'
       );
     }
-    // OWASP 2024+ recommendation: N≥65536 (2^16), r=8, p=1 for scrypt key derivation.
-    // Higher N values increase memory and CPU cost, hardening against offline brute-force.
     const N = 65536;
     const r = 8;
     this.key = scryptSync(secret, salt, KEY_LEN, {
       N,
       r,
       p: 1,
-      maxmem: 128 * N * r + 1024 * 1024, // scrypt needs 128*N*r (64MB) + 1MB headroom
+      maxmem: 128 * N * r + 1024 * 1024,
     });
   }
 
@@ -123,7 +118,7 @@ export class PiiEncryptor {
   decrypt(ciphertext: string): string {
     const body = ciphertext.startsWith(CIPHER_PREFIX)
       ? ciphertext.slice(CIPHER_PREFIX.length)
-      : ciphertext; // Legacy: values encrypted before v0.0.2
+      : ciphertext;
 
     const parts = body.split(':');
     if (parts.length !== 3) {
@@ -217,7 +212,6 @@ export class PiiEncryptor {
     for (const field of piiFields) {
       const val = result[field as keyof T];
       if (typeof val === 'string' && this.isEncrypted(val)) {
-        // Throws on auth tag failure — callers must handle or let it propagate
         (result as Record<string, unknown>)[field] = this.decrypt(val);
       }
     }

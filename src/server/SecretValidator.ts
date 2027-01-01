@@ -1,5 +1,3 @@
-// packages/security/src/server/SecretValidator.ts
-
 /**
  * @fileoverview SecretValidator
  * @description Log scrubbing and secret exposure prevention.
@@ -25,25 +23,15 @@ const SECRET_STRING_PATTERNS: RegExp[] = [
   /AKIA[A-Z0-9]{16}/g,
   /xox[bpsa]-[A-Za-z0-9\-]+/g,
   /glpat-[A-Za-z0-9\-_]{20,}/g,
-  // Firebase service account private key
   /-----BEGIN RSA PRIVATE KEY-----/g,
-  // GCP API keys (AIza...)
   /AIza[A-Za-z0-9\-_]{35}/g,
-  // Supabase service role / anon keys (eyJ...)
   /eyJ[A-Za-z0-9\-_]{100,}/g,
-  // Firebase web API key
   /AIza[A-Za-z0-9]{33}/g,
-  // Supabase project reference password patterns
   /sbp_[A-Za-z0-9]{40,}/g,
-  // Azure storage account keys (86 base64 chars + ==)
   /[a-zA-Z0-9+/]{86}==/g,
-  // SendGrid API keys
   /SG\.[a-zA-Z0-9_-]{22}\.[a-zA-Z0-9_-]{43}/g,
-  // Twilio API keys
   /SK[0-9a-fA-F]{32}/g,
-  // npm tokens
   /npm_[a-zA-Z0-9]{36}/g,
-  // Mailgun API keys
   /key-[a-zA-Z0-9]{32}/g,
 ];
 
@@ -83,9 +71,6 @@ export function scrubSecrets(value: unknown): unknown {
 
   if (value !== null && typeof value === 'object') {
     const result: Record<string, unknown> = {};
-    // Trade-off: aggressive key-name matching may redact non-secret fields (e.g. "tokenCount",
-    // "passwordPolicy"). This is intentional — false positives are safer than leaked secrets.
-    // If a field is incorrectly redacted, rename the key to avoid matching SECRET_KEY_PATTERN.
     for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
       result[key] = SECRET_KEY_PATTERN.test(key)
         ? '[REDACTED]'
@@ -115,8 +100,6 @@ export function assertNoSecrets(obj: unknown, context: string): void {
     original = JSON.stringify(obj);
     scrubbed = JSON.stringify(scrubSecrets(obj));
   } catch {
-    // Circular reference, BigInt, or other non-serializable value — treat as potentially
-    // unsafe since we cannot inspect it. Callers must audit the object manually.
     throw new Error(
       `[dndev/security] assertNoSecrets: cannot serialize value in "${context}". ` +
         'Non-serializable values cannot be verified for secrets. Audit the object manually.'

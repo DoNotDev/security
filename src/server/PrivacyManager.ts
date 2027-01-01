@@ -1,5 +1,3 @@
-// packages/security/src/server/PrivacyManager.ts
-
 /**
  * @fileoverview PrivacyManager
  * @description Right-to-erasure workflows and data retention policies.
@@ -134,9 +132,6 @@ export class PrivacyManager {
       );
     }
 
-    // WARNING: Clock skew between servers can cause inconsistent purge decisions.
-    // In distributed deployments, use a centralized time source (e.g. NTP-synced) or
-    // add a grace period to the policy to avoid premature purging of edge-case documents.
     const ageMs = Date.now() - ts;
     const policyMs = policy.days * 24 * 60 * 60 * 1000;
     return ageMs > policyMs;

@@ -1,5 +1,3 @@
-// packages/security/src/server/RateLimiter.ts
-
 /**
  * @fileoverview RateLimiter
  * @description In-memory fixed-window rate limiter. Zero deps.
@@ -64,7 +62,6 @@ export class MemoryRateLimitStorageBackend implements RateLimitStorageBackend {
     const entry = this.store.get(key);
 
     if (!entry || now - entry.windowStart > windowMs) {
-      // Lazy eviction: sweep expired entries before adding a new key
       if (!entry && this.store.size >= EVICTION_THRESHOLD) {
         this._evictExpired(now);
       }
@@ -82,8 +79,6 @@ export class MemoryRateLimitStorageBackend implements RateLimitStorageBackend {
 
   private _evictExpired(now: number): void {
     for (const [k, v] of this.store) {
-      // Use the per-entry windowMs — avoids incorrectly evicting entries created
-      // with a different window size when the same backend is shared.
       if (now - v.windowStart > v.windowMs) {
         this.store.delete(k);
       }

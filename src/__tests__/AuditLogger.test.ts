@@ -157,10 +157,6 @@ describe('AuditLogger', () => {
       const circular: Record<string, unknown> = { val: 1 };
       circular['self'] = circular;
 
-      // scrubSecrets will break circular ref (it creates new objects),
-      // but we test the serialization error path by creating a value
-      // that survives scrubbing but fails JSON.stringify
-      // Use BigInt which can't be serialized
       logger.log({
         type: 'data.created',
         userId: 'u1',
@@ -170,7 +166,6 @@ describe('AuditLogger', () => {
       expect(writeSpy).toHaveBeenCalledTimes(1);
       const output = writeSpy.mock.calls[0]![0] as string;
       const parsed = JSON.parse(output.trim());
-      // Degraded entry should still have key fields
       expect(parsed['type']).toBe('data.created');
       expect(parsed['userId']).toBe('u1');
       expect(parsed['_serializeError']).toBeDefined();

@@ -1,5 +1,3 @@
-// packages/security/src/server/index.ts
-
 export { AuditLogger } from './AuditLogger';
 export type { AuditLoggerOptions } from './AuditLogger';
 
@@ -34,7 +32,6 @@ export { scrubSecrets, assertNoSecrets } from './SecretValidator';
 export { DndevSecurity } from './DndevSecurity';
 export type { DndevSecurityConfig } from './DndevSecurity';
 
-// Re-export common types for server consumers
 export type {
   SecurityContext,
   AuditEvent,
